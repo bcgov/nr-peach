@@ -304,7 +304,7 @@ paths:
       responses:
         '202':
           description: >-
-            Accepted - Merged an existing Group with the associated assets
+            Accepted - Validated the Group addition without making any changes
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -320,7 +320,7 @@ paths:
         default:
           $ref: '#/components/responses/Error'
     put:
-      summary: Validates a specific asset set assertion
+      summary: Validates a specific group message assertion
       description: Validates a specific group message without making any changes.
       operationId: putValidateGroups
       tags:
@@ -334,7 +334,7 @@ paths:
                 https://raw.githubusercontent.com/bcgov/nr-pies/refs/heads/main/docs/spec/element/message/group.schema.json
       responses:
         '201':
-          description: Created - Added a new Group with the associated assets
+          description: Created - Validated the Group assertion without making any changes
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -356,9 +356,12 @@ paths:
       operationId: getLinkages
       tags:
         - Linkages
-      parameters:
+      parameters: # TODO: Do we also need the asset group parameters? Volume of parameters is getting high.
         - $ref: '#/components/parameters/Query-AssetId-Required'
         - $ref: '#/components/parameters/Query-AssetKind'
+        - $ref: '#/components/parameters/Query-Linked-AssetId-Required'
+        - $ref: '#/components/parameters/Query-Linked-AssetKind'
+        - $ref: '#/components/parameters/Query-Linked-SystemId'
         - $ref: '#/components/parameters/Query-SystemId'
         - $ref: '#/components/parameters/Query-RelationKind'
       responses:
@@ -386,7 +389,7 @@ paths:
     put:
       summary: Adds linkages for a specific asset record
       description: Adds linkages associated with a record.
-      operationId: putRecordLinkages
+      operationId: putLinkages
       tags:
         - Linkages
       requestBody:
@@ -761,6 +764,12 @@ components:
       required: true
       schema:
         $ref: '#/components/schemas/Attribute-AssetId'
+    Query-Linked-AssetKind:
+      in: query
+      name: linked_asset_kind
+      description: Asset Kind
+      schema:
+        $ref: '#/components/schemas/Attribute-AssetKind'
     Query-Linked-SystemId:
       in: query
       name: linked_system_id
@@ -835,15 +844,10 @@ components:
     Attribute-SystemId:
       type: string
       description: >-
-        A valid URI or set of URIs that identifies the source system, service or
-        asset that the data comes from. This is typically a string; however an
-        array of unordered URIs can be used to indicate that multiple systems
-        were used to compile the data in this message. This URI should point to
-        an authoritative asset tracking system or equivalent. However, the URI
-        does not need to be machine readable.
-      format: uri
+        A valid CSNR IT Service Management code identifying the originating
+        source system, service, or asset.
       examples:
-        - https://apps.nrs.gov.bc.ca/int/jira/secure/insight/assets/ITSM-5917
+        - ITSM-5917
     Header-WWW-Authenticate:
       title: Header WWW-Authenticate
       type: string
@@ -974,7 +978,7 @@ components:
           type: string
           description: Title of problem, generally the HTTP Status Code description
         status:
-          type: string
+          type: integer
           description: The HTTP Status code
         detail:
           type: string
