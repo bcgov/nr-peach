@@ -64,7 +64,6 @@ export default function main({ token }: { token: string }) {
       // eslint-disable-next-line no-console
       console.log(`Data exhausted at iteration ${scenario.iterationInTest}. Stopping test.`);
       test.abort();
-      return;
     }
     body = dataFile[scenario.iterationInTest]!;
   } else {
