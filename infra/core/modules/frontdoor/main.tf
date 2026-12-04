@@ -38,8 +38,10 @@ resource "azurerm_cdn_frontdoor_firewall_policy" "frontdoor_firewall_policy" {
   dynamic "managed_rule" {
     for_each = var.frontdoor_sku_name == "Premium_AzureFrontDoor" ? [
       {
-        type    = "DefaultRuleSet"
-        version = "1.0"
+        type = "Microsoft_DefaultRuleSet"
+        # Aiming for 2.2 compliance but azurerm provider currently supports up to 2.1
+        # see docs here: https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/cdn_frontdoor_firewall_policy#version-1
+        version = "2.1"
         action  = "Log"
       },
       {
