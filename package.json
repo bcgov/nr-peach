@@ -59,7 +59,7 @@
     "kysely": "0.29.9",
     "kysely-codegen": "0.20.0",
     "kysely-ctl": "0.22.0",
-    "lru-cache": "11.5.3",
+    "lru-cache": "11.5.4",
     "pg": "8.23.1",
     "pino": "10.4.0",
     "pino-http": "11.0.0",
