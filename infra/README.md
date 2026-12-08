@@ -391,15 +391,27 @@ Ref: <https://learn.microsoft.com/en-us/azure/virtual-network/network-security-g
 
 Network Rule Priorities should be set as follows:
 
-| Purpose                                                                        | Recommended Priority | Reason                                                                         |
-| ------------------------------------------------------------------------------ | -------------------- | ------------------------------------------------------------------------------ |
-| Critical allow rules (such as Azure Front Door)                                | 100–199              | You want AFD (especially health probes) to be allowed before deny rules apply. |
-| Service-to-service allow rules (such as APIM -> App Service, internal systems) | 200–299              | Clear separation from AFD and still above any default deny-like rules.         |
-| DevOps / corporate IP allowlists                                               | 300–399              | Typically less critical than core platform traffic.                            |
-| Temporary troubleshooting IP rules                                             | 400–499              | Easy to add/remove without conflicting with permanent rules.                   |
-| Catch-all denies (if ever explicitly needed)                                   | 800–900              | Keep at the bottom.                                                            |
+| Traffic class                                                 | Starting priority | Example                           | Reason                                                                                    |
+| ------------------------------------------------------------- | ----------------- | --------------------------------- | ----------------------------------------------------------------------------------------- |
+| Edge, public, and platform                                    | 100               | Azure Front Door health probes    | Group required platform and public access before later rules.                             |
+| Application and service-to-service                            | 200               | App Service to a private endpoint | Separate application traffic from platform rules and allow it before catch-all denies.    |
+| Internal shared services, DevOps, and corporate IP allowlists | 300               | Shared DNS servers                | Group shared services and access, and typically less critical than core platform traffic. |
+| Specialized and narrow exceptions                             | 400               | Temporary troubleshooting access  | Easy to add/remove without conflicting with permanent rules.                              |
+| Catch-all deny                                                | 900               | Deny remaining traffic            | Deny unmatched traffic after intended allows and before Azure's default rules.            |
 
-When numbering network rules, you should always start by the dividing by 10 pattern (such as number 200, 210, 220, etc.)
-as this allows for easy addition or removal of future rules without affecting existing orderings. In Azure App Service,
-strongly consider setting `ip_restriction_default_action` to deny by default to prevent unexpected traffic from passing
-through.
+Within each class and direction, start at the class priority number and increment by 10 for additional rules. For example,
+service-to-service rules use 200, 210, and 220. This allows for easy addition or removal of future rules without
+affecting existing orderings. In an NSG, **priorities must be unique within the same direction**.
+Inbound and outbound rules can share a priority because they are evaluated separately. Lower numbers match first,
+so review overlapping rules when changing priorities. An exception at 400 cannot override an earlier matching rule.
+
+Group rules by direction, inbound first and outbound second. Add a blank line before each group comment:
+
+```hcl
+# --- InBound Rules ---
+
+# --- OutBound Rules ---
+```
+
+In Azure App Service, strongly consider setting `ip_restriction_default_action` to deny by default to prevent unexpected
+traffic from passing through.
