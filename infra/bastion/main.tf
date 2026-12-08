@@ -23,7 +23,7 @@ resource "azurerm_network_security_group" "bastion" {
   resource_group_name = var.vnet_resource_group_name
   tags                = var.common_tags
 
-  # In Bound rules for Bastion host
+  # --- InBound Rules ---
   security_rule {
     name                       = "AllowHttpsInBound"
     priority                   = 100
@@ -79,7 +79,8 @@ resource "azurerm_network_security_group" "bastion" {
     destination_address_prefix = "*"
     destination_port_range     = "*"
   }
-  # Out Bound rules for Bastion host
+
+  # --- OutBound Rules ---
   security_rule {
     name                       = "AllowAzureCloudOutBound"
     priority                   = 100
@@ -150,7 +151,7 @@ resource "azurerm_network_security_group" "jumpbox" {
   resource_group_name = var.vnet_resource_group_name
   tags                = var.common_tags
 
-  # In Bound rules for Jumpbox subnet
+  # --- InBound Rules ---
   security_rule {
     name                       = "AllowBastionSshInBound"
     priority                   = 200
@@ -173,7 +174,8 @@ resource "azurerm_network_security_group" "jumpbox" {
     destination_address_prefix = "*"
     destination_port_range     = "*"
   }
-  # Out Bound rules for Jumpbox subnet
+
+  # --- OutBound Rules ---
   # HTTP(S) egress allows any Internet destination for OS updates and Entra login; narrow to approved firewall destinations if Public Cloud publishes them.
   security_rule {
     name                       = "AllowInternetOutBound"
@@ -222,7 +224,7 @@ resource "azurerm_network_security_group" "jumpbox" {
   # Uses the VNet custom DNS servers, falling back to Azure DNS when none are set.
   security_rule {
     name                         = "AllowDnsOutBound"
-    priority                     = 230
+    priority                     = 300
     direction                    = "Outbound"
     access                       = "Allow"
     protocol                     = "*"

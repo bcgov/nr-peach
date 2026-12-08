@@ -18,6 +18,7 @@ resource "azurerm_network_security_group" "privateendpoints" {
   resource_group_name = var.vnet_resource_group_name
   tags                = var.common_tags
 
+  # --- InBound Rules ---
   security_rule {
     name                       = "AllowAppServiceInBound"
     priority                   = 200
@@ -29,9 +30,11 @@ resource "azurerm_network_security_group" "privateendpoints" {
     destination_address_prefix = local.private_endpoints_subnet_cidr
     destination_port_range     = "*"
   }
+
+  # --- OutBound Rules ---
   security_rule {
     name                       = "AllowAppServiceOutBound"
-    priority                   = 210
+    priority                   = 200
     direction                  = "Outbound"
     access                     = "Allow"
     protocol                   = "*"
@@ -52,6 +55,7 @@ resource "azurerm_network_security_group" "app_service" {
   location            = var.location
   resource_group_name = var.vnet_resource_group_name
 
+  # --- InBound Rules ---
   security_rule {
     name                       = "AllowInternetInBound"
     priority                   = 100
@@ -61,17 +65,6 @@ resource "azurerm_network_security_group" "app_service" {
     source_address_prefix      = "*"
     source_port_range          = "*"
     destination_address_prefix = local.app_service_subnet_cidr
-    destination_port_ranges    = ["80", "443"]
-  }
-  security_rule {
-    name                       = "AllowInternetOutBound"
-    priority                   = 110
-    direction                  = "Outbound"
-    access                     = "Allow"
-    protocol                   = "Tcp"
-    source_address_prefix      = local.app_service_subnet_cidr
-    source_port_range          = "*"
-    destination_address_prefix = "*"
     destination_port_ranges    = ["80", "443"]
   }
   security_rule {
@@ -85,9 +78,22 @@ resource "azurerm_network_security_group" "app_service" {
     destination_address_prefix = local.app_service_subnet_cidr
     destination_port_range     = "*"
   }
+
+  # --- OutBound Rules ---
+  security_rule {
+    name                       = "AllowInternetOutBound"
+    priority                   = 100
+    direction                  = "Outbound"
+    access                     = "Allow"
+    protocol                   = "Tcp"
+    source_address_prefix      = local.app_service_subnet_cidr
+    source_port_range          = "*"
+    destination_address_prefix = "*"
+    destination_port_ranges    = ["80", "443"]
+  }
   security_rule {
     name                       = "AllowPrivateEndpointOutBound"
-    priority                   = 210
+    priority                   = 200
     direction                  = "Outbound"
     access                     = "Allow"
     protocol                   = "*"
