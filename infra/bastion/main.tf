@@ -327,6 +327,55 @@ resource "azurerm_bastion_host" "main" {
   }
 }
 
+resource "azurerm_monitor_action_group" "action_group" {
+  name                = "${local.name}-bastion-alert-ag"
+  resource_group_name = azurerm_resource_group.main.name
+  short_name          = "bastionalert"
+
+  arm_role_receiver {
+    name                    = "alertowners"
+    role_id                 = local.role_id
+    use_common_alert_schema = local.default_common_alert_schema
+  }
+
+  tags = var.common_tags
+
+  lifecycle {
+    ignore_changes = [tags]
+  }
+}
+
+resource "azurerm_monitor_metric_alert" "bastion_deployed" {
+  name                = "${local.name}-bastion-deployed"
+  resource_group_name = azurerm_resource_group.main.name
+  scopes              = [azurerm_bastion_host.main.id]
+  description         = "Bastion is deployed and incurring costs. Destroy the stack when it is no longer needed."
+  auto_mitigate       = local.default_auto_mitigate
+  frequency           = local.default_frequency
+  severity            = 3
+  window_size         = local.default_window_size
+
+  criteria {
+    metric_namespace = "Microsoft.Network/bastionHosts"
+    metric_name      = "pingmesh"
+    aggregation      = "Average"
+    operator         = "GreaterThanOrEqual"
+    threshold        = 0
+  }
+
+  action {
+    action_group_id = azurerm_monitor_action_group.action_group.id
+  }
+
+  tags = var.common_tags
+
+  lifecycle {
+    ignore_changes = [tags]
+  }
+
+  depends_on = [azurerm_monitor_action_group.action_group]
+}
+
 resource "azurerm_network_interface" "jumpbox" {
   name                = "${local.name}-jumpbox-nic"
   resource_group_name = azurerm_resource_group.main.name
