@@ -1,7 +1,7 @@
 import { getDefinedOperations, mockDb } from './repository.helper.ts';
 import { BaseRepository } from '#src/repositories/base';
 
-import type { Kysely, Transaction } from 'kysely';
+import type { Kysely, Selectable, Transaction } from 'kysely';
 import type { DB } from '#types';
 
 // Locally extend DB interface to test against an abstract 'schema.test_table' table
@@ -36,6 +36,22 @@ describe('BaseRepository', () => {
   const repository = new TestRepository(mockDb);
   const oneRepository = new OneRepository(mockDb);
   const twoRepository = new TwoRepository(mockDb);
+
+  it('should preserve the selected row type for insert and upsert queries', () => {
+    const data = { id: 1, foo: 'Test', bar: 'Data' };
+    const queries = [
+      repository.create(data),
+      repository.createMany([data]),
+      repository.upsert(data),
+      repository.upsertMany([data])
+    ];
+
+    for (const query of queries) {
+      expectTypeOf(query).toExtend<{
+        executeTakeFirstOrThrow: () => Promise<Selectable<DB['schema.test_table']>>;
+      }>();
+    }
+  });
 
   describe('create', () => {
     it('should build an insert query for the given entity', () => {
