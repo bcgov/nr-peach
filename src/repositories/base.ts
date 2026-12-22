@@ -77,7 +77,7 @@ export abstract class BaseRepository<TB extends keyof DB, C extends string = str
    * @returns A query builder for the insert operation.
    */
   create(data: InsertObject<DB, TB>): InsertQueryBuilder<DB, TB, Selectable<DB[TB]>> {
-    return this.db.insertInto(this.tableName).values(data).returningAll();
+    return this.db.insertInto(this.tableName).values(data).returningAll().$castTo<Selectable<DB[TB]>>();
   }
 
   /**
@@ -86,7 +86,7 @@ export abstract class BaseRepository<TB extends keyof DB, C extends string = str
    * @returns A query builder for the insert operation.
    */
   createMany(data: readonly InsertObject<DB, TB>[]): InsertQueryBuilder<DB, TB, Selectable<DB[TB]>> {
-    return this.db.insertInto(this.tableName).values(data).returningAll();
+    return this.db.insertInto(this.tableName).values(data).returningAll().$castTo<Selectable<DB[TB]>>();
   }
 
   /**
